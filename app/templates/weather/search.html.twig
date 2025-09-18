@@ -1,0 +1,294 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Météo chez!{% endblock %}
+
+{% block body %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if has_results %}Météo {{ city_info.display_name }}{% else %}Recherche Météo{% endif %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s ease-in-out infinite',
+                        'shimmer': 'shimmer 2s linear infinite',
+                        'fadeIn': 'fadeIn 0.8s ease-out',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #06b6d4 100%);
+        }
+        .night-gradient {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+        }
+        .search-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-effect {
+            backdrop-filter: blur(15px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .weather-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .weather-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+        .search-input {
+            transition: all 0.3s ease;
+        }
+        .search-input:focus {
+            transform: scale(1.02);
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="{% if has_results and weather_data.is_day %}gradient-bg{% elseif has_results %}night-gradient{% else %}search-gradient{% endif %} min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        
+        <!-- Barre de recherche -->
+        <div class="text-center mb-8">
+            <div class="flex items-center justify-center mb-6">
+                <i class="fas fa-search text-white text-3xl mr-4 animate-pulse-slow"></i>
+                <h1 class="text-5xl font-bold text-white">Recherche Météo</h1>
+            </div>
+            
+            <form method="GET" action="{{ path('search_city') }}" class="max-w-2xl mx-auto">
+                <div class="relative">
+                    <input 
+                        type="text" 
+                        name="q" 
+                        value="{{ search_query }}"
+                        placeholder="Rechercher une ville (ex: Paris, Lyon, Marseille...)"
+                        class="search-input w-full px-6 py-4 text-lg rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 text-white placeholder-white/70 focus:outline-none focus:border-white/50"
+                        autocomplete="off"
+                    >
+                    <button type="submit" class="absolute right-2 top-2 bg-white/20 hover:bg-white/30 rounded-xl px-4 py-2 transition-all duration-300">
+                        <i class="fas fa-search text-white"></i>
+                    </button>
+                </div>
+            </form>
+            
+            {% if search_query and not has_results %}
+                <div class="mt-4 p-4 bg-red-500/20 backdrop-blur-md rounded-xl border border-red-300/30">
+                    <i class="fas fa-exclamation-triangle text-red-300 mr-2"></i>
+                    <span class="text-red-200">Aucun résultat trouvé pour "{{ search_query }}"</span>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if has_results and weather_data %}
+            <!-- Nom de la ville trouvée -->
+            <div class="text-center mb-8 animate-fadeIn">
+                <div class="flex items-center justify-center mb-4">
+                    <i class="fas fa-map-marker-alt text-white text-3xl mr-4 animate-pulse-slow"></i>
+                    <div>
+                        <h2 class="text-4xl font-bold text-white mb-2">{{ city_info.display_name }}</h2>
+                        <p class="text-white/70 text-lg">
+                            {{ weather_data.latitude }}°N, {{ weather_data.longitude }}°E
+                            <span class="ml-4">Alt: {{ weather_data.elevation }}m</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="inline-flex items-center bg-white/10 backdrop-blur-md rounded-full px-4 py-2 border border-white/20">
+                    <i class="fas fa-clock text-white/80 text-sm mr-2"></i>
+                    <span class="text-white/80 text-sm">{{ weather_data.timezone }} ({{ weather_data.timezone_abbreviation }})</span>
+                </div>
+            </div>
+
+            <!-- Carte principale de température -->
+            <div class="glass-effect rounded-3xl p-8 mb-8 text-center weather-card animate-fadeIn">
+                <div class="flex items-center justify-center mb-6">
+                    {% set weather_code = weather_data.current.weather_code %}
+                    {% set is_day = weather_data.current.is_day %}
+                    
+                    {% if weather_code == 0 %}
+                        {% if is_day %}
+                            <i class="fas fa-sun text-yellow-400 text-8xl animate-float"></i>
+                        {% else %}
+                            <i class="fas fa-moon text-blue-200 text-8xl animate-float"></i>
+                        {% endif %}
+                    {% elseif weather_code >= 1 and weather_code <= 3 %}
+                        {% if is_day %}
+                            <i class="fas fa-cloud-sun text-orange-300 text-8xl animate-float"></i>
+                        {% else %}
+                            <i class="fas fa-cloud-moon text-gray-300 text-8xl animate-float"></i>
+                        {% endif %}
+                    {% elseif weather_code >= 45 and weather_code <= 48 %}
+                        <i class="fas fa-smog text-gray-400 text-8xl animate-float"></i>
+                    {% elseif weather_code >= 51 and weather_code <= 67 %}
+                        <i class="fas fa-cloud-rain text-blue-400 text-8xl animate-float"></i>
+                    {% elseif weather_code >= 80 and weather_code <= 82 %}
+                        <i class="fas fa-cloud-showers-heavy text-blue-600 text-8xl animate-float"></i>
+                    {% else %}
+                        <i class="fas fa-cloud text-gray-300 text-8xl animate-float"></i>
+                    {% endif %}
+                </div>
+                
+                <div class="text-7xl font-bold text-white mb-4">{{ weather_data.current_temperature }}°</div>
+                
+                <div class="flex items-center justify-center mb-4">
+                    <div class="text-white/90 text-2xl mr-4">{{ weather_data.weather_description }}</div>
+                    <div class="bg-white/20 rounded-full px-4 py-1">
+                        {% if weather_data.current.is_day %}
+                            <i class="fas fa-sun text-yellow-400 mr-2"></i>
+                            <span class="text-white font-medium">Jour</span>
+                        {% else %}
+                            <i class="fas fa-moon text-blue-200 mr-2"></i>
+                            <span class="text-white font-medium">Nuit</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="text-white/70 text-lg">
+                    Dernière mise à jour: {{ weather_data.current.time|date('d/m/Y à H:i') }}
+                </div>
+            </div>
+
+            <!-- Cartes d'informations détaillées -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Code météo -->
+                <div class="glass-effect rounded-2xl p-6 text-center weather-card">
+                    <i class="fas fa-code text-purple-400 text-4xl mb-4"></i>
+                    <div class="text-white/80 text-sm mb-2">Code météo WMO</div>
+                    <div class="text-white text-3xl font-bold mb-2">{{ weather_data.current.weather_code }}</div>
+                    <div class="text-white/60 text-xs">{{ weather_data.weather_description }}</div>
+                </div>
+
+                <!-- Intervalle de mesure -->
+                <div class="glass-effect rounded-2xl p-6 text-center weather-card">
+                    <i class="fas fa-stopwatch text-green-400 text-4xl mb-4"></i>
+                    <div class="text-white/80 text-sm mb-2">Intervalle</div>
+                    <div class="text-white text-3xl font-bold mb-2">{{ (weather_data.current.interval / 60)|round }}min</div>
+                    <div class="text-white/60 text-xs">Fréquence de mise à jour</div>
+                </div>
+
+                <!-- Altitude -->
+                <div class="glass-effect rounded-2xl p-6 text-center weather-card">
+                    <i class="fas fa-mountain text-brown-400 text-4xl mb-4"></i>
+                    <div class="text-white/80 text-sm mb-2">Altitude</div>
+                    <div class="text-white text-3xl font-bold mb-2">{{ weather_data.elevation }}m</div>
+                    <div class="text-white/60 text-xs">Niveau de la mer</div>
+                </div>
+
+                <!-- Performance -->
+                <div class="glass-effect rounded-2xl p-6 text-center weather-card">
+                    <i class="fas fa-tachometer-alt text-cyan-400 text-4xl mb-4"></i>
+                    <div class="text-white/80 text-sm mb-2">Génération API</div>
+                    <div class="text-white text-3xl font-bold mb-2">{{ weather_data.generationtime_ms|round(1) }}</div>
+                    <div class="text-white/60 text-xs">millisecondes</div>
+                </div>
+            </div>
+
+        {% else %}
+            <!-- État initial - pas de recherche ou pas de résultats -->
+            <div class="text-center">
+                <div class="glass-effect rounded-3xl p-12 max-w-2xl mx-auto">
+                    <div class="mb-6">
+                        <i class="fas fa-globe-europe text-white/50 text-6xl mb-4"></i>
+                        <h3 class="text-2xl font-bold text-white mb-4">
+                            {% if search_query %}
+                                Ville introuvable
+                            {% else %}
+                                Découvrez la météo mondiale
+                            {% endif %}
+                        </h3>
+                        <p class="text-white/70 text-lg leading-relaxed">
+                            {% if search_query %}
+                                La recherche "{{ search_query }}" n'a donné aucun résultat. 
+                                Essayez avec une autre ville ou vérifiez l'orthographe.
+                            {% else %}
+                                Tapez le nom d'une ville dans la barre de recherche pour obtenir 
+                                les conditions météorologiques actuelles en temps réel.
+                            {% endif %}
+                        </p>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                        <div class="text-white/60">
+                            <i class="fas fa-thermometer-half text-2xl mb-2"></i>
+                            <div class="text-sm">Température</div>
+                        </div>
+                        <div class="text-white/60">
+                            <i class="fas fa-eye text-2xl mb-2"></i>
+                            <div class="text-sm">Ressenti</div>
+                        </div>
+                        <div class="text-white/60">
+                            <i class="fas fa-clock text-2xl mb-2"></i>
+                            <div class="text-sm">Temps réel</div>
+                        </div>
+                        <div class="text-white/60">
+                            <i class="fas fa-map-marker-alt text-2xl mb-2"></i>
+                            <div class="text-sm">Géolocalisation</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Animation au chargement des cartes météo
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.weather-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.animationDelay = `${index * 0.1}s`;
+                    card.classList.add('animate-fadeIn');
+                }, index * 100);
+            });
+
+            // Focus automatique sur le champ de recherche si pas de résultats
+            {% if not has_results %}
+                const searchInput = document.querySelector('input[name="q"]');
+                if (searchInput) {
+                    searchInput.focus();
+                }
+            {% endif %}
+        });
+
+        // Amélioration UX du formulaire de recherche
+        const searchForm = document.querySelector('form');
+        const searchInput = document.querySelector('input[name="q"]');
+        
+        if (searchForm && searchInput) {
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (this.value.trim().length > 2) {
+                        searchForm.submit();
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+
+{% endblock %}

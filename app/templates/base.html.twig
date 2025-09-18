@@ -1,17 +1,94 @@
 <!DOCTYPE html>
 <html>
     <head>
-
         <meta charset="UTF-8">
         <title>{% block title %}Welcome!{% endblock %}</title>
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
         {% block stylesheets %}
             {{ encore_entry_link_tags('app') }}
         {% endblock %}
-
-        
     </head>
-    <body>
-        {% block body %}{% endblock %}
+    <body class="min-h-screen bg-gradient-to-br from-blue-400 via-purple-500 to-indigo-600">
+        <!-- Navigation -->
+        <nav style="background-color: #1f2937; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); position: sticky; top: 0; z-index: 50;">
+            <div style="max-width: 1280px; margin: 0 auto; padding: 0 1rem;">
+                <div style="display: flex; justify-content: space-between; height: 4rem; align-items: center;">
+                    <!-- Logo / Brand -->
+                    <div>
+                        <a href="{{ path('app_home') }}" style="display: flex; align-items: center; gap: 0.5rem; text-decoration: none;">
+                            <span style="font-size: 1.875rem;">🌤️</span>
+                            <span style="font-size: 1.25rem; font-weight: bold; color: white;">MétéoApp</span>
+                        </a>
+                    </div>
+
+                    <!-- Menu -->
+                    <ul style="display: flex; gap: 1rem; list-style: none; margin: 0; padding: 0;">
+                        <li>
+                            <a href="{{ path('app_home') }}" 
+                               style="padding: 0.5rem 1rem; color: white; text-decoration: none; border-radius: 0.25rem; transition: background-color 0.3s;"
+                               onmouseover="this.style.backgroundColor='#374151'" 
+                               onmouseout="this.style.backgroundColor='transparent'">
+                                Accueil
+                            </a>
+                        </li>
+
+                        {% if app.user %}
+                            <li>
+                                <a href="{{ path('app_profil') }}" 
+                                   style="padding: 0.5rem 1rem; color: white; text-decoration: none; border-radius: 0.25rem; transition: background-color 0.3s;"
+                                   onmouseover="this.style.backgroundColor='#374151'" 
+                                   onmouseout="this.style.backgroundColor='transparent'">
+                                    Mon profil
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ path('app_logout') }}" 
+                                   style="padding: 0.5rem 1rem; color: white; text-decoration: none; border-radius: 0.25rem; background-color: #dc2626; transition: background-color 0.3s;"
+                                   onmouseover="this.style.backgroundColor='#b91c1c'" 
+                                   onmouseout="this.style.backgroundColor='#dc2626'">
+                                    Déconnexion
+                                </a>
+                            </li>
+                        {% else %}
+                            <li>
+                                <a href="{{ path('app_login') }}" 
+                                   style="padding: 0.5rem 1rem; color: white; text-decoration: none; border-radius: 0.25rem; transition: background-color 0.3s;"
+                                   onmouseover="this.style.backgroundColor='#374151'" 
+                                   onmouseout="this.style.backgroundColor='transparent'">
+                                    Connexion
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ path('app_register') }}" 
+                                   style="padding: 0.5rem 1rem; color: white; text-decoration: none; border-radius: 0.25rem; background-color: #2563eb; transition: background-color 0.3s;"
+                                   onmouseover="this.style.backgroundColor='#1d4ed8'" 
+                                   onmouseout="this.style.backgroundColor='#2563eb'">
+                                    Inscription
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+
+        <!-- Contenu principal -->
+        <main class="relative">
+            <div class="min-h-screen py-8">
+                {% block body %}
+                    
+                {% endblock %}
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-white bg-opacity-10 backdrop-blur-md border-t border-white border-opacity-20 py-8 mt-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <p class="text-blue-100 text-lg">
+                    © 2024 MétéoApp - Votre météo en temps réel 🌤️
+                </p>
+            </div>
+        </footer>
     </body>
 </html>

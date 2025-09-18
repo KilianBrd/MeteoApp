@@ -11,7 +11,7 @@
 4. Pour windows : `docker exec -it symfony_meteo_app composer update symfonycasts/tailwind-bundle`
 5. `docker exec -it symfony_meteo_app composer require symfony/maker-bundle --dev`
 
-6. Pour activer le mode watch : `docker exec -it symfony_meteo_app php bin/console tailwind:build --watch`
+6. Pour activer le mode watch : `docker exec -it symfony_meteo_app npm run dev --watch`
 
 # Commandes utiles
 

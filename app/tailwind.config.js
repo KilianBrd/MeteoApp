@@ -1,5 +1,7 @@
 module.exports = {
-    content: ["./templates/**/*.twig", "./assets/**/*.css"],
-    theme: { extend: {} },
+    content: ["./assets/**/*.js", "./templates/**/*.html.twig"],
+    theme: {
+        extend: {},
+    },
     plugins: [],
 };

@@ -3,14 +3,173 @@
 {% block title %}Hello HomeController!{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+     <!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienvenue</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(147, 51, 234, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(147, 51, 234, 0.8), 0 0 60px rgba(79, 70, 229, 0.6); }
+        }
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+        .gradient-bg {
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c, #4facfe, #00f2fe);
+            background-size: 400% 400%;
+            animation: gradient-shift 15s ease infinite;
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        .sparkle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+            animation: sparkle 3s ease-in-out infinite;
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen overflow-hidden relative">
+    <!-- Particules flottantes -->
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="sparkle" style="top: 20%; left: 10%; animation-delay: 0s;"></div>
+        <div class="sparkle" style="top: 60%; left: 80%; animation-delay: 1s;"></div>
+        <div class="sparkle" style="top: 30%; left: 70%; animation-delay: 2s;"></div>
+        <div class="sparkle" style="top: 80%; left: 20%; animation-delay: 0.5s;"></div>
+        <div class="sparkle" style="top: 10%; left: 60%; animation-delay: 1.5s;"></div>
+        <div class="sparkle" style="top: 70%; left: 40%; animation-delay: 2.5s;"></div>
+    </div>
 
-<div class="example-wrapper">
-     <h1 class="text-3xl font-bold underline">
-        Hello world!
-    </h1>
-</div>
+    <div class="flex flex-col items-center justify-center min-h-screen px-6 relative z-10">
+        <!-- Titre principal avec effet de texte -->
+        <div class="text-center mb-12">
+            <h1 class="text-7xl md:text-8xl font-black text-white mb-4" style="text-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+                Bienvenue
+            </h1>
+            <p class="text-xl text-white/80 font-light tracking-wide">
+                Découvrez un monde d'infinies possibilités
+            </p>
+        </div>
+
+        <!-- Conteneur de recherche avec effets glassmorphism -->
+        <form action="{{ path('search_city') }}" method="GET" class="relative w-full max-w-2xl mb-16">
+            <div class="glass-effect rounded-3xl p-8 pulse-glow">
+                <div class="relative">
+                    <div class="absolute left-6 top-3/4 -translate-y-1/2 text-white/70 text-2xl">🔍</div>
+                    <input 
+                        type="text" 
+                        name="q"
+                        placeholder="Rechercher une ville... ?" 
+                        class="w-full pl-16 pr-32 py-5 rounded-2xl bg-white/10 backdrop-blur-sm text-white text-lg placeholder-white/50 focus:bg-white/20 focus:ring-4 focus:ring-white/30 focus:outline-none transition-all duration-500 border border-white/20"
+                    />
+                    <button type="submit" class="absolute right-4 top-3/4 -translate-y-1/2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white px-6 py-2.5 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        Rechercher
+                    </button>
+                </div>
+            </div>
+        </form>
+
+
+        <!-- Cartes d'action flottantes -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-4xl">
+            <div class="glass-effect rounded-2xl p-6 hover:bg-white/20 transition-all duration-500 transform hover:-translate-y-2 hover:shadow-2xl cursor-pointer group">
+                <div class="text-4xl mb-4 group-hover:scale-110 transition-transform duration-300">🚀</div>
+                <h3 class="text-xl font-bold text-white mb-2">Explorer</h3>
+                <p class="text-white/80 text-sm">Découvrez de nouveaux horizons et explorez l'inconnu</p>
+            </div>
+
+            <div class="glass-effect rounded-2xl p-6 hover:bg-white/20 transition-all duration-500 transform hover:-translate-y-2 hover:shadow-2xl cursor-pointer group">
+                <div class="text-4xl mb-4 group-hover:scale-110 transition-transform duration-300">✨</div>
+                <h3 class="text-xl font-bold text-white mb-2">Créer</h3>
+                <p class="text-white/80 text-sm">Donnez vie à vos idées les plus audacieuses</p>
+            </div>
+
+            <div class="glass-effect rounded-2xl p-6 hover:bg-white/20 transition-all duration-500 transform hover:-translate-y-2 hover:shadow-2xl cursor-pointer group">
+                <div class="text-4xl mb-4 group-hover:scale-110 transition-transform duration-300">🎯</div>
+                <h3 class="text-xl font-bold text-white mb-2">Atteindre</h3>
+                <p class="text-white/80 text-sm">Réalisez vos objectifs avec détermination</p>
+            </div>
+        </div>
+        
+    </div>
+
+    <script>
+        // Effet de parallaxe au scroll
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const parallax = document.querySelector('.floating');
+            const speed = scrolled * 0.5;
+            parallax.style.transform = `translateY(${speed}px)`;
+        });
+
+        // Animation d'entrée pour les cartes
+        const cards = document.querySelectorAll('.glass-effect');
+        cards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(50px)';
+            setTimeout(() => {
+                card.style.transition = 'all 0.8s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 200 + 1000);
+        });
+
+        // Effet de focus amélioré sur l'input
+        const searchInput = document.querySelector('input');
+        searchInput.addEventListener('focus', function() {
+            this.parentElement.parentElement.style.transform = 'scale(1.02)';
+        });
+        searchInput.addEventListener('blur', function() {
+            this.parentElement.parentElement.style.transform = 'scale(1)';
+        });
+
+        // Création de particules dynamiques au clic
+        document.addEventListener('click', function(e) {
+            const particle = document.createElement('div');
+            particle.className = 'absolute w-2 h-2 bg-white rounded-full pointer-events-none';
+            particle.style.left = e.clientX + 'px';
+            particle.style.top = e.clientY + 'px';
+            particle.style.animation = 'sparkle 1s ease-out forwards';
+            document.body.appendChild(particle);
+            
+            setTimeout(() => {
+                particle.remove();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
+
+
 {% endblock %}
