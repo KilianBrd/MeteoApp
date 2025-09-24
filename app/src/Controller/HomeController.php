@@ -25,9 +25,15 @@ final class HomeController extends AbstractController
     public function search(Request $request, CityApiService $cityApiService, OpenMeteoApiService $openMeteoApiService): Response
     {
         $query = $request->query->get('q');
-        $results = $query ? $cityApiService->searchCity($query)[0] : [];
+        $results = $query
+            ? (!empty($cityApiService->searchCity($query)) ? $cityApiService->searchCity($query)[0] : [])
+            : [];
 
-        $informationFinal = $results["display_name"] ? $openMeteoApiService->getCurrentTemp($results["lat"], $results["lon"]) : null;
+        $informationFinal = [];
+        if (!empty($results)) {
+            $informationFinal = $results["display_name"] ? $openMeteoApiService->getCurrentTemp($results["lat"], $results["lon"]) : null;
+        }
+        
 
         // Si on a des données météo, on les traite pour la vue
         $weatherData = null;
@@ -48,7 +54,8 @@ final class HomeController extends AbstractController
             'weather_data' => $weatherData,
             'city_info' => $cityInfo,
             'search_query' => $query,
-            'has_results' => !empty($informationFinal)
+            'has_results' => !empty($informationFinal),
+            'query' => $query
         ]);
     }
 
